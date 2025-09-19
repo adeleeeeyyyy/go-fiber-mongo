@@ -1,25 +1,25 @@
 package main
 
 import (
-    "github.com/gofiber/fiber/v2"
+	// "github.com/docker/docker/image/cache"
+	"go-fiber-mongo/database"
+	// "go-fiber-mongo/handlers"
+	"time"
+    "go-fiber-mongo/routes"
 
-    "go-fiber-mongo/database"
-    "go-fiber-mongo/handlers"
+	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/cache"
+	// "go.mongodb.org/mongo-driver/x/mongo/driver/auth"
 )
 
 func main() {
     app := fiber.New()
-
+    routes.SetupRoutes(app)
+    app.Use(cache.New(cache.Config{
+        Expiration: 30 * time.Second,
+    }))
     // Connect Mongo
     database.ConnectMongo()
-
-    // Set collection setelah DB connect
-    handlers.SetUserCollection(database.DB)
-
-    // Routes
-    app.Post("/users", handlers.CreateUser)
-    app.Get("/users", handlers.GetUsers)
-    app.Get("/users/:id", handlers.GetUser)
 
     app.Listen(":3000")
 }
